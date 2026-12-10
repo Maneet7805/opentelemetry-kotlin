@@ -173,9 +173,24 @@ internal class TraceParentTest {
     }
 
     @Test
-    fun `decode rejects any uppercase character per spec`() {
+    fun `decode rejects uppercase trace id per spec`() {
         val uppercaseTraceId = traceId.replaceFirst('a', 'A')
         assertNull(TraceParent.decode("00-$uppercaseTraceId-$spanId-01"))
+    }
+
+    @Test
+    fun `decode rejects uppercase span id per spec`() {
+        val uppercaseSpanId = spanId.replaceFirst('b', 'B')
+        assertNull(TraceParent.decode("00-$traceId-$uppercaseSpanId-01"))
+    }
+
+    @Test
+    fun `decode accepts uppercase characters in unknown fields of a higher version`() {
+        val tp = TraceParent.decode("01-$traceId-$spanId-01-SomeFutureField")
+        assertNotNull(tp)
+        assertEquals(traceId, tp.traceId)
+        assertEquals(spanId, tp.spanId)
+        assertTrue(tp.traceFlags.isSampled)
     }
 
     @Test
